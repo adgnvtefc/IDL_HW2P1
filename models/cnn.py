@@ -62,9 +62,17 @@ class CNN(object):
         # self.linear_layer         (Linear)      = Linear(???)
         # <---------------------
 
-        self.convolutional_layers = None
-        self.flatten = None
-        self.linear_layer = None
+        out_width = input_width
+        for k, s in zip(kernel_sizes, strides):
+            out_width = (out_width - k) // s + 1
+
+        self.convolutional_layers = [
+            Conv1d(in_channels=num_input_channels, out_channels=num_channels[0], kernel_size=kernel_sizes[0], stride=strides[0], weight_init_fn=conv_weight_init_fn, bias_init_fn=bias_init_fn),
+            Conv1d(in_channels=num_channels[0], out_channels=num_channels[1], kernel_size=kernel_sizes[1], stride=strides[1], weight_init_fn=conv_weight_init_fn, bias_init_fn=bias_init_fn),
+            Conv1d(in_channels=num_channels[1], out_channels=num_channels[2], kernel_size=kernel_sizes[2], stride=strides[2], weight_init_fn=conv_weight_init_fn, bias_init_fn=bias_init_fn),
+        ]
+        self.flatten = Flatten()
+        self.linear_layer = Linear(num_channels[-1] * out_width, 10, linear_weight_init_fn, bias_init_fn)
 
     def forward(self, A):
         """
@@ -79,7 +87,11 @@ class CNN(object):
 
         # Save output (necessary for error and loss)
         self.Z = A
-
+        for i in range(self.nlayers):
+            self.Z = self.convolutional_layers[i].forward(self.Z)
+            self.Z = self.activations[i].forward(self.Z)
+        self.Z = self.flatten.forward(self.Z)
+        self.Z = self.linear_layer.forward(self.Z)
         return self.Z
 
     def backward(self, labels):
@@ -96,6 +108,11 @@ class CNN(object):
         # Your code goes here -->
         # Iterate through each layer in reverse order
         # <---------------------
+        grad = self.linear_layer.backward(grad)
+        grad = self.flatten.backward(grad)
+        for i in reversed(range(self.nlayers)):
+            grad = self.activations[i].backward(grad)
+            grad = self.convolutional_layers[i].backward(grad)
 
         return grad
 

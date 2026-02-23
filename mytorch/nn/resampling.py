@@ -12,8 +12,10 @@ class Upsample1d():
         Return:
             Z (np.array): (batch_size, in_channels, output_width)
         """
-        Z = None  # TODO
-        return NotImplemented
+        out_width = self.upsampling_factor * (A.shape[2] - 1) + 1
+        Z = np.zeros((A.shape[0], A.shape[1], out_width))  # TODO
+        Z[:, :, ::self.upsampling_factor] = A[:, :, :]
+        return Z
 
     def backward(self, dLdZ):
         """
@@ -22,8 +24,8 @@ class Upsample1d():
         Return:
             dLdA (np.array): (batch_size, in_channels, input_width)
         """
-        dLdA = None  # TODO
-        return NotImplemented
+        dLdA = dLdZ[:, :, ::self.upsampling_factor]  # TODO
+        return dLdA
 
 
 class Downsample1d():
@@ -37,8 +39,9 @@ class Downsample1d():
         Return:
             Z (np.array): (batch_size, in_channels, output_width)
         """
-        Z = None  # TODO
-        return NotImplemented
+        Z = A[:, :, ::self.downsampling_factor]  # TODO
+        self.input = A
+        return Z
 
     def backward(self, dLdZ):
         """
@@ -47,8 +50,9 @@ class Downsample1d():
         Return:
             dLdA (np.array): (batch_size, in_channels, input_width)
         """
-        dLdA = None  # TODO
-        return NotImplemented
+        dLdA = np.zeros_like(self.input)
+        dLdA[:, :, ::self.downsampling_factor] = dLdZ
+        return dLdA
 
 
 class Upsample2d():
@@ -62,8 +66,11 @@ class Upsample2d():
         Return:
             Z (np.array): (batch_size, in_channels, output_height, output_width)
         """
-        Z = None  # TODO
-        return NotImplemented
+        out_height = self.upsampling_factor * (A.shape[2] - 1) + 1
+        out_width = self.upsampling_factor * (A.shape[3] - 1) + 1
+        Z = np.zeros((A.shape[0], A.shape[1], out_height, out_width))  # TODO
+        Z[:, :, ::self.upsampling_factor, ::self.upsampling_factor] = A[:, :, :, :]
+        return Z
 
     def backward(self, dLdZ):
         """
@@ -72,8 +79,8 @@ class Upsample2d():
         Return:
             dLdA (np.array): (batch_size, in_channels, input_height, input_width)
         """
-        dLdA = None  # TODO
-        return NotImplemented
+        dLdA = dLdZ[:, :, ::self.upsampling_factor, ::self.upsampling_factor]  # TODO
+        return dLdA
 
 
 class Downsample2d():
@@ -87,9 +94,10 @@ class Downsample2d():
         Return:
             Z (np.array): (batch_size, in_channels, output_height, output_width)
         """
-        Z = None  # TODO
+        Z = A[:, :, ::self.downsampling_factor, ::self.downsampling_factor]  # TODO
+        self.input = A
 
-        return NotImplemented
+        return Z
 
     def backward(self, dLdZ):
         """
@@ -98,5 +106,6 @@ class Downsample2d():
         Return:
             dLdA (np.array): (batch_size, in_channels, input_height, input_width)
         """
-        dLdA = None  # TODO
-        return NotImplemented
+        dLdA = np.zeros_like(self.input)
+        dLdA[:, :, ::self.downsampling_factor, ::self.downsampling_factor] = dLdZ
+        return dLdA
